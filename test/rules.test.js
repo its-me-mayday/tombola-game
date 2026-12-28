@@ -23,6 +23,8 @@ assert.equal(new Set(T.BOARD.flat(2)).size, 90);
 // Il montepremi viene distribuito per intero
 for (let i = 0; i < 2000; i++) {
   const G = T.newGame({ n: i % 13, board: i % 2 === 0, riv: 2 + (i % 4), bis: i % 3 === 0, price: 5 });
+  // Chi tiene il cartellone non ha cartelle
+  for (const p of G.pl) assert.equal(p.cards.length === 0, p.board || (p.id === 'tu' && G.cfg.n === 0));
   const pot = G.pot;
   let paid = 0;
   while (G.step < G.prz.length) {

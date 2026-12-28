@@ -32,7 +32,8 @@ const Tombola=(()=>{
     const N=Object.keys(RIVALS),ids=shuffle(N).slice(0,cfg.riv);
     const G={cfg,out:[],step:0,marks:[],bag:shuffle(Array.from({length:90},(_,i)=>i+1)),holder:cfg.board?'tu':pick(ids),
       pl:[{id:'tu',name:'Tu',cards:cards(cfg.n)},...ids.map(id=>({id,name:RIVALS[id].name,cards:cards(int(2,6)+Math.floor(cfg.n/12))}))]};
-    G.pl.forEach(p=>p.board=p.id==G.holder);
+    // chi tiene il cartellone fa il banco: gioca solo con quello
+    G.pl.forEach(p=>{p.board=p.id==G.holder;if(p.board)p.cards=[]});
     G.pot=cfg.price*G.pl.reduce((a,p)=>a+p.cards.length+(p.board?6:0),0);
     const sh=cfg.bis?[.08,.12,.16,.2,.3]:[.1,.15,.2,.25],v=sh.map(s=>Math.max(1,Math.round(G.pot*s)));v.push(G.pot-v.reduce((a,b)=>a+b,0));
     G.prz=v.map((val,k)=>({k,name:NAMES[k],val,win:null}));return G;
