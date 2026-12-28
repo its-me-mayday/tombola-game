@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Tombola napoletana</title>
+<meta name="claude:search" content="Gioco della tombola napoletana con la smorfia illustrata, da giocare contro avversari guidati dal computer. Si sceglie quante cartelle tenere, se prendere il cartellone o tutti e due, e si vincono ambo, terno, quaterna, cinquina, tombola e tombolino. Novanta figure dipinte in stile litografia vintage, golfo di Napoli al tramonto, tarantella e voce che chiama i numeri.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Playfair+Display+SC:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="bg"></div><div id="awn"></div>
+<main id="home">
+  <h1>Tombola</h1>
+  <div id="fan"></div>
+  <div class="setup">
+    <div class="how">
+      <div class="opt" id="oc"><b>Cartelle</b><div class="st"><button id="lo" aria-label="Una cartella in meno">−</button><output id="nc">3</output><button id="hi" aria-label="Una cartella in più">+</button></div><div class="chips" id="qk"><button data-n="1">1</button><button data-n="6">6</button><button data-n="12">12</button><button data-n="24">24</button></div></div>
+      <button class="opt" id="ob" aria-pressed="false"><b>Cartellone</b><span class="mb" aria-hidden="true"></span><small></small></button>
+    </div>
+    <fieldset id="nr"><legend>Avversari</legend><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></fieldset>
+    <button class="big" id="go">Si gioca!</button>
+    <p id="cost"></p>
+    <p class="row"><button class="txt" id="cont" hidden>Riprendi</button><button class="txt" id="opts">Opzioni</button><button class="txt" id="rules">Regole</button><button class="txt" id="album">La smorfia</button></p>
+  </div>
+</main>
+<main id="game" hidden>
+  <header><button id="quit" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="wal"><i class="coin"></i><b>0</b></span><div id="pot"><i class="coin"></i><b>0</b><small>nel piatto</small></div><button id="reg" aria-label="La smorfia"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 3 4v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14"/></svg></button><button id="snd" aria-label="Audio"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg></button></header>
+  <section id="prz"></section>
+  <section id="riv"></section>
+  <section id="call"><div class="slot"></div><div id="talk"><div id="merc"><img src="art/p-mercante.webp" alt=""><p id="say" aria-live="polite"></p></div><div id="last"></div></div><button id="pan" aria-label="Estrai un numero"><img src="art/panaro.webp" alt=""><u>90</u></button></section>
+  <nav id="tabs"><button data-t="mine">Cartelle</button><button data-t="board">Cartellone</button><button id="zoom" aria-label="Cambia grandezza delle cartelle"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button></nav>
+  <section id="views"><div id="mine"></div><div id="board"></div></section>
+  <section id="act"></section>
+</main>
+<div id="dim"></div><div id="spot"></div><canvas id="fx"></canvas><div id="sheet" hidden></div>
+<script src="smorfia.js"></script><script src="rules.js"></script><script src="fx.js"></script><script src="app.js"></script>
+</body></html>
