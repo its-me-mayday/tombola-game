@@ -36,10 +36,11 @@ for p in sorted(glob.glob('raw/[sb]*.png')):
     if k[0]=='p':f=f[0:420+60,0:420];f=cv2.resize(f[40:460,0:420],(260,260),interpolation=cv2.INTER_AREA)
     cv2.imwrite(f'../../docs/art/{k}.webp',f,[cv2.IMWRITE_WEBP_QUALITY,76 if k[:2]!='bg' else 72])
 
-# miniature per le caselle e panariello
-M=np.zeros((9*120,10*120,3),np.uint8)
-for n in range(90):
-    a=cv2.imread(f'../../docs/art/s{n+1:02d}.webp');M[n//10*120:n//10*120+120,n%10*120:n%10*120+120]=cv2.resize(a[95:515],(120,120),interpolation=cv2.INTER_AREA)
-cv2.imwrite('../../docs/art/mini.webp',M,[cv2.IMWRITE_WEBP_QUALITY,78])
+# miniature per le caselle (telefono e PC) e panariello
+for z,nm,q in((120,'mini',78),(200,'mini2',74)):
+    M=np.zeros((9*z,10*z,3),np.uint8)
+    for n in range(90):
+        a=cv2.imread(f'../../docs/art/s{n+1:02d}.webp');M[n//10*z:n//10*z+z,n%10*z:n%10*z+z]=cv2.resize(a[95:515],(z,z),interpolation=cv2.INTER_AREA)
+    cv2.imwrite(f'../../docs/art/{nm}.webp',M,[cv2.IMWRITE_WEBP_QUALITY,q])
 b=cv2.imread('raw/x-panaro.png',-1)[200:1200,40:800];rgb=kuwa(b[...,:3],6);rgb+=noise(*b.shape[:2],9)[...,None]*5;b=np.dstack([np.clip(rgb,0,255).astype(np.uint8),b[...,3]])
 cv2.imwrite('../../docs/art/panaro.webp',cv2.resize(b,(304,400),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,82])
