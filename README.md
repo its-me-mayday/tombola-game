@@ -22,7 +22,7 @@ Tombola da giocare nel browser contro avversari guidati dal computer, con le nov
 | `docs/smorfia.js` | Nomi e battute dei 90 numeri |
 | `docs/voce/` | Voce del banditore registrata, un file per numero e per premio |
 | `tools/art/` | Sorgenti delle illustrazioni (SVG e resa pittorica) |
-| `tools/voice/` | Script che registra la voce con [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache-2.0) |
+| `tools/voice/` | Pronuncia napoletana dei 90 nomi (IPA) e script che registra la voce con [Piper](https://github.com/OHF-Voice/piper1-gpl), voce italiana `riccardo` (corpus M-AILABS) |
 | `test/` | Test delle regole |
 
 ## Sviluppo
