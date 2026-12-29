@@ -1,4 +1,4 @@
-// Effetti: particelle, suoni, tarantella e voce del banditore (tutto generato, nessun file audio).
+// Effetti: particelle, suoni, tarantella (generati) e voce del banditore (registrata).
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FX=(()=>{
   const cv=document.getElementById('fx'),c=cv.getContext('2d');let W,H,D,ps=[],fl=[],last=0;
@@ -35,13 +35,23 @@ const Snd=(()=>{
       const P6=bar%8==7?[3,3]:[[1,1,1,1,1,1],[2,1,2,1],[1,1,1,3],[2,1,1,1,1],[3,1,1,1]][Math.floor(Math.random()*5)];let t=nx;P6.forEach((d,i)=>{if(i==0){const c=SC.map((n,j)=>[j,n]).filter(x=>ch.some(m=>(m-x[1])%12==0)).sort((u,v)=>Math.abs(u[0]-ix)-Math.abs(v[0]-ix));ix=c[Math.floor(Math.random()*Math.min(2,c.length))][0]}else ix=Math.max(0,Math.min(SC.length-1,ix+[-1,-1,1,1,2,-2][Math.floor(Math.random()*6)]));
         const n=d>2?6:1;for(let r=0;r<n;r++){const u=t+r*d*q/n;tone(hz(SC[ix]),u,.16,.2,'sawtooth',mus);tone(hz(SC[ix])*2,u,.1,.07,'triangle',mus)}t+=d*q});nx+=q*6;bar++}}
   const P=f=>(...a)=>{if(A&&on)f(A.currentTime,...a)};
-  return{init,get on(){return on},toggle(){on=!on;if(out)out.gain.linearRampToValueAtTime(on?.8:0,A.currentTime+.1);return on},set(v){on=v},duck(v){if(mus)mus.gain.linearRampToValueAtTime(v?.04:.16,A.currentTime+.4)},
+  const voice=(b,dur)=>{const n=A.createBufferSource(),g=A.createGain();n.buffer=b;g.gain.value=1.5;n.connect(g);g.connect(out);if(dur)n.start(A.currentTime,0,dur);else n.start();return n};
+  return{init,voice,get ctx(){return A},get on(){return on},toggle(){on=!on;if(out)out.gain.linearRampToValueAtTime(on?.8:0,A.currentTime+.1);return on},set(v){on=v},duck(v){if(mus)mus.gain.linearRampToValueAtTime(v?.04:.16,A.currentTime+.4)},
     flip:P(t=>{ns(t,.09,.5,1400,.8,'bandpass',3600);ns(t+.1,.05,.4,900)}),deal:P(t=>ns(t,.07,.3,2600,.7,'bandpass',1200)),coin:P((t,k=0)=>{const f=1500+k*90;tone(f,t,.18,.12);tone(f*1.5,t+.05,.3,.1)}),
     rattle:P((t,d)=>{for(let i=0;i<d*34;i++){const u=t+Math.random()*d;tone(700+Math.random()*900,u,.035,.16,'triangle');ns(u,.03,.22,1800+Math.random()*1500,2)}}),
     wood:P(t=>{tone(620,t,.07,.4,'triangle',out,380);ns(t,.04,.4,1500)}),bean:P((t,k=0)=>{tone(300+k*30,t,.05,.35,'triangle',out,190);ns(t,.025,.3,2400)}),no:P(t=>tone(190,t,.16,.25,'square',out,130)),
     lose:P(t=>[67,63,60,55].forEach((n,i)=>tone(hz(n),t+i*.13,.3,.2,'triangle'))),tick:P((t,k)=>tone(520+k*110,t,.12,.25,'triangle')),pop:P(t=>tone(420,t,.1,.2,'sine',out,760)),
     roll:P((t,d)=>{for(let i=0;i<d*22;i++)ns(t+i/22,.05,.1+.25*i/(d*22),260+Math.random()*60,1.2)}),win:P((t,big)=>{(big?[60,64,67,72,76,79,84]:[67,72,76]).forEach((n,i)=>{tone(hz(n),t+i*.1,.5,.2,'square');tone(hz(n+12),t+i*.1,.6,.15)});ns(t+(big?.7:.3),1.2,.25,7000,.5,'highpass')})};
 })();
-// Il banditore: usa la voce italiana del dispositivo, se c'è.
-const Voce=(()=>{const S=window.speechSynthesis;let v=null,on=true;const find=()=>{try{const a=S.getVoices().filter(x=>/^it/i.test(x.lang));v=a.find(x=>/luca|cosimo|diego|giorgio|google/i.test(x.name))||a[0]||null}catch{}};if(S){find();try{S.addEventListener('voiceschanged',find)}catch{}}
-  return{get ok(){return!!S},set(x){on=x;if(!x)try{S?.cancel()}catch{}},say(t,rate=1){if(!S||!on||!Snd.on)return;try{S.cancel();const u=new SpeechSynthesisUtterance(t.replace(/’’/g,'’').replace(/(^|\s)’/g,'$1'));u.lang='it-IT';if(v)u.voice=v;u.rate=rate;u.pitch=.95;u.onstart=()=>Snd.duck(true);u.onend=u.onerror=()=>Snd.duck(false);S.speak(u)}catch{}},stop(){try{S?.cancel()}catch{}}}})();
+// Il banditore: voce registrata, un file per numero (numero + nome) e uno per premio.
+// Passa dallo stesso canale degli effetti, quindi si sente ovunque si sentano loro.
+const Voce=(()=>{
+  let on=true,cur=null,seq=0;const raw={},buf={},url=k=>`voce/${k}.mp3`,nk=n=>'n'+String(n).padStart(2,'0');
+  const load=k=>raw[k]??=fetch(url(k)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete raw[k];return null});
+  const get=async k=>{if(buf[k])return buf[k];const a=await load(k),C=Snd.ctx;if(!a||!C)return null;try{return buf[k]=await C.decodeAudioData(a.slice(0))}catch{return null}};
+  const stop=()=>{seq++;if(cur){const c=cur;cur=null;try{c.stop()}catch{}}Snd.duck(false)};
+  async function play(k,dur){if(!on||!Snd.on)return;stop();const id=seq,b=await get(k);if(!b||id!=seq||!on||!Snd.on)return;Snd.duck(true);const s=cur=Snd.voice(b,dur);s.onended=()=>{if(cur==s){cur=null;Snd.duck(false)}}}
+  // scarica tutto con calma, due alla volta
+  const all=()=>{const q=[...Array(90)].map((_,i)=>nk(i+1)).concat([0,1,2,3,4,5].map(k=>'p'+k));const nx=()=>{const k=q.shift();if(k)load(k).then(nx)};nx();nx()};
+  return{set(x){on=x;if(!x)stop()},stop,all,prep:n=>{if(on)get(nk(n))},num:(n,solo)=>play(nk(n),solo?VOCE[n-1]:0),premio:k=>play('p'+k)}
+})();

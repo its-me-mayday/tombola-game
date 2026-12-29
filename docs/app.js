@@ -28,7 +28,7 @@ $('#sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(b){Snd.pop();clo
 addEventListener('keydown',e=>{if(e.key=='Escape'){if(bigR)bigR();else if(!$('#sheet').hidden&&!$('#sheet [data-must]'))close(null)}});
 // una carta della smorfia in grande
 let bigR=null;
-function big(n){if(bigR||$('#spot').innerHTML)return;Snd.init();Snd.flip();const s=$('#spot');$('#dim').classList.add('on');s.style.pointerEvents='auto';s.style.zIndex=22;$('#dim').style.zIndex=21;s.innerHTML=`${cardH(n,'dn')}<p>${cap(S(n)[1])}</p><p style="font-size:18px;font-weight:500;max-width:22em">${S(n)[2]}</p>`;requestAnimationFrame(()=>requestAnimationFrame(()=>s.querySelector('.card')?.classList.remove('dn')));Voce.say(`${n}. ${S(n)[0]}`);
+function big(n){if(bigR||$('#spot').innerHTML)return;Snd.init();Snd.flip();const s=$('#spot');$('#dim').classList.add('on');s.style.pointerEvents='auto';s.style.zIndex=22;$('#dim').style.zIndex=21;s.innerHTML=`${cardH(n,'dn')}<p>${cap(S(n)[1])}</p><p style="font-size:18px;font-weight:500;max-width:22em">${S(n)[2]}</p>`;requestAnimationFrame(()=>requestAnimationFrame(()=>s.querySelector('.card')?.classList.remove('dn')));Voce.num(n);
   bigR=()=>{bigR=null;s.innerHTML='';s.style.cssText='';s.onclick=null;$('#dim').style.zIndex='';$('#dim').classList.remove('on')};s.onclick=()=>bigR?.()}
 
 // ---------- tavolo
@@ -89,17 +89,17 @@ $('#mine').onclick=tapCell;$('#board').onclick=e=>{const b=e.target.closest('[da
 let shownN=new Set();
 
 // ---------- estrazione
-async function extract(){phase='draw';const n=G.bag.pop();G.out.push(n);save();const pan=$('#pan'),fast=lev==2,[d,it,bt]=S(n);
+async function extract(){phase='draw';const n=G.bag.pop();G.out.push(n);save();Voce.prep(n);const pan=$('#pan'),fast=lev==2,[d,it,bt]=S(n);
   Snd.rattle(.5/spd());await an(pan,[0,-9,8,-7,8,-5,0].map((r,i)=>({transform:`rotate(${r}deg) translateY(${i%2?-5:0}px)`})),fast?300:560,{fill:'none',easing:'linear'});
   const[px,py]=mid(pan),sl=$('.slot'),B=box(sl),tk=el(`<div class="big-tk">${n}</div>`);document.body.append(tk);
   const at=(x,y,s,r)=>`translate(${x-32}px,${y-32}px) scale(${s}) rotate(${r}deg)`,cx=innerWidth/2,cy=innerHeight*.43;
   try{if(fast){Snd.wood();await an(tk,[{transform:at(px,py,.4,0)},{transform:at((px+B.left)/2,py-50,1,-90),offset:.5},{transform:at(B.left+B.width/2,B.top+B.height/2,.9,-360)}],520)}
-    else{Snd.wood();await an(tk,[{transform:at(px,py-10,.35,0)},{transform:at(px-20,py-90,1,90),offset:.4},{transform:at(cx,cy,2.1,360)}],620);Voce.say(`${n}. ${d}`,lev?1.15:1);FX.sparks(cx,cy,14);await an(tk,[{transform:at(cx,cy,2.1,0)},{transform:at(cx,cy,2.3,0)}],lev?90:260)}
+    else{Snd.wood();await an(tk,[{transform:at(px,py-10,.35,0)},{transform:at(px-20,py-90,1,90),offset:.4},{transform:at(cx,cy,2.1,360)}],620);Voce.num(n);FX.sparks(cx,cy,14);await an(tk,[{transform:at(cx,cy,2.1,0)},{transform:at(cx,cy,2.3,0)}],lev?90:260)}
   }finally{tk.remove()}
   if(!fast){const w=LAND.matches?Math.min(innerWidth*.4,innerHeight*.46):Math.min(innerWidth*.6,innerHeight*.33,420),h=w/.645,x=cx-w/2,y=cy-h/2,e=el(cardH(n,'dn'));e.classList.add('fly');e.style.cssText+=`;--w:${w}px;left:${x}px;top:${y}px`;document.body.append(e);Snd.flip();requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.remove('dn')));
     say(bt,`${n}, ${d}`);
     try{await an(e,[{transform:`scale(${120/w})`},{transform:'scale(1.05) rotate(-2deg)'}],430,{easing:'cubic-bezier(.2,.9,.3,1.1)'});FX.sparks(cx,cy,16);await an(e,[{transform:'scale(1.05) rotate(-2deg)'},{transform:'scale(1) rotate(1deg)'}],1000,{easing:'ease-out'});await an(e,[{transform:'scale(1) rotate(1deg)'},{transform:`translate(${B.left+B.width/2-cx}px,${B.top+B.height/2-cy}px) scale(${B.width/w})`}],320)}finally{e.remove()}}
-  else{say(bt,`${n}, ${d}`);Voce.say(String(n),1.3)}
+  else{say(bt,`${n}, ${d}`);Voce.num(n,true)}
   sl.innerHTML=cardH(n);shownN.add(n);const bc=$(`#board [data-n="${n}"]`);$$('#board .lt').forEach(e=>e.classList.remove('lt'));bc.classList.add('m','lt');
   if(!G.cfg.man)stamp(n,true);else if(!G.bag.length)G.out.forEach(q=>{mark.add(q);stamp(q)});
   const was={};riv().forEach(p=>was[p.id]=$(`.rv[data-p="${p.id}"]`).classList.contains('near'));refresh();sortCards();phase='play';
@@ -115,7 +115,7 @@ async function win(w){phase='win';const z=T.award(G,w);const mineW=w.filter(x=>x
   const ids=[...new Set(w.map(x=>x.id))],tu=ids.includes('tu'),top=z.k>3,x=w.find(x=>x.id=='tu')||w[0],s=$('#spot');Voce.stop();$('#dim').classList.add('on');s.style.pointerEvents='auto';
   s.innerHTML=`${top?'<div class="ry"></div>':''}<h2>${z.name}!</h2><div class="who">${ids.map(id=>`<div><img src="${por(id)}" alt="">${id=='tu'?'Tu':P(id).name}</div>`).join('')}</div><div class="wr ${x.nums.length>5?'all':''}" style="--n:${x.nums.length}">${x.nums.map((n,i)=>`<span class="c m" style="animation-delay:${i*(top?60:110)}ms">${mini(n)}<b>${n}</b></span>`).join('')}</div><p>${tu?`Incassi ${mineW} gettoni`:ids.length>1?`Si dividono ${z.val} gettoni`:`Incassa ${z.val} gettoni`}</p>`;
   $(`.rv`)&&hot(ids);if(tu){const r=x.b?$(`.bd[data-i="${x.i}"]`):$(`.ct[data-i="${x.i}"]`);r?.classList.add('win');setTimeout(()=>r?.classList.remove('win'),1800)}
-  an(s,[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],380,{easing:'cubic-bezier(.2,1.5,.4,1)'}).catch(()=>{});Snd.win(top);setTimeout(()=>Voce.say(z.name+'!'),RM?0:350/spd());
+  an(s,[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],380,{easing:'cubic-bezier(.2,1.5,.4,1)'}).catch(()=>{});Snd.win(top);setTimeout(()=>Voce.premio(z.k),RM?0:350/spd());
   if(tu)FX.confetti();else FX.sparks(innerWidth/2,innerHeight*.3,30);if(top)for(let f=0;f<(tu?9:4);f++)setTimeout(()=>FX.firework(rnd(.1,.9)*innerWidth,rnd(.08,.5)*innerHeight),f*300);
   coins(mid($('#pot')),mid(seat(x.id)),z.val).catch(()=>{});
   const tap=new Promise(r=>s.onclick=r);try{await sleep(400);await Promise.race([live(tap),sleep((top?4200:2500)*Math.min(SP[lev],2))])}finally{s.innerHTML='';s.style.cssText='';s.onclick=null;s.getAnimations().forEach(a=>a.cancel());$('#dim').classList.remove('on')}
@@ -156,8 +156,8 @@ $('#ob').onclick=()=>{cfg.board=!cfg.board;Snd.init();Snd.wood();setup()};
 $('#nr').onclick=e=>{if(e.target.dataset.n){Snd.init();Snd.pop();cfg.riv=+e.target.dataset.n;setup()}};
 $('#go').onclick=()=>{Snd.init();play()};$('#cont').onclick=()=>{Snd.init();const s=LS.get('save');if(s)play(s)};
 const info=(h,w)=>sheet(h,w).catch(()=>{});
-const OPT=[['man','Segno io i numeri','Tocca le caselle quando escono. Se ti distrai, perdi il premio.'],['bis','Tombolino','Un premio in più per chi fa tombola dopo il primo.'],['voce','Voce del banditore','Chiama i numeri con la voce italiana del telefono, se c’è.']];
-$('#opts').onclick=()=>info(`<h2>Opzioni</h2>${OPT.map(([k,t,d])=>`<button class="sw" data-k="${k}" aria-pressed="${cfg[k]}"><span>${t}<small>${d}</small></span></button>`).join('')}<div class="btns"><button class="b" data-a="x">Fatto</button></div>`,s=>s.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;cfg[k]=!cfg[k];b.setAttribute('aria-pressed',cfg[k]);Snd.init();Snd.pop();setup()}));
+const OPT=[['man','Segno io i numeri','Tocca le caselle quando escono. Se ti distrai, perdi il premio.'],['bis','Tombolino','Un premio in più per chi fa tombola dopo il primo.'],['voce','Voce del banditore','Chiama i numeri e i premi a voce alta. Senti una prova quando la accendi.']];
+$('#opts').onclick=()=>info(`<h2>Opzioni</h2>${OPT.map(([k,t,d])=>`<button class="sw" data-k="${k}" aria-pressed="${cfg[k]}"><span>${t}<small>${d}</small></span></button>`).join('')}<div class="btns"><button class="b" data-a="x">Fatto</button></div>`,s=>s.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{const k=b.dataset.k;cfg[k]=!cfg[k];b.setAttribute('aria-pressed',cfg[k]);Snd.init();Snd.pop();setup();if(k=='voce'&&cfg.voce)Voce.num(77)}));
 $('#rules').onclick=()=>info(`<h2>Come si gioca</h2><ol><li><b>Scegli.</b> Prendi da 1 a ${MAXC} cartelle oppure il cartellone: chi lo tiene fa il banco e non ha cartelle. Ogni cartella costa ${PRICE} gettoni, il cartellone ${PRICE*6} perché vale come sei.</li><li><b>Si estrae.</b> Se tieni il cartellone scuoti tu il panariello, altrimenti ci pensa un avversario. Puoi sempre passare all’automatico e cambiare velocità.</li><li><b>I premi.</b> Ambo, terno, quaterna e cinquina sono 2, 3, 4 o 5 numeri sulla stessa riga. Tombola è tutta la cartella, o un intero quadro del cartellone. Il tombolino va alla tombola successiva.</li><li><b>Pari merito.</b> Se in più d’uno completano con lo stesso numero, il premio si divide.</li><li><b>La smorfia.</b> Tocca un numero segnato per vedere la figura in grande.</li><li><b>Da tastiera.</b> Spazio estrae, A accende l’automatico, V cambia velocità, M spegne l’audio.</li></ol><div class="btns"><button class="b" data-a="x">Ho capito</button></div>`);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
 const album=()=>info(`<h2>La smorfia</h2><input type="search" id="q" placeholder="Che hai sognato?" aria-label="Cerca nella smorfia"><div class="al">${SMORFIA.map((s,i)=>`<button data-n="${i+1}">${cardH(i+1)}<b>${i+1}</b><span>${cap(s[1])}</span></button>`).join('')}</div><p id="nq" hidden>Questo nella smorfia non c’è. Prova con un’altra parola.</p><div class="btns"><button class="b" data-a="x">Chiudi</button></div>`,s=>{s.querySelectorAll('.al i').forEach(e=>{const u=e.style.backgroundImage;if(u){e.style.backgroundImage='';e.dataset.u=u}});const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.style.backgroundImage=x.target.dataset.u;io.unobserve(x.target)}}),{rootMargin:'300px'});s.querySelectorAll('[data-u]').forEach(e=>io.observe(e));
@@ -169,6 +169,6 @@ let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFra
 // tastiera: Spazio estrae, A automatico, V velocita', M audio
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName)||$('#game').hidden||!$('#sheet').hidden)return;const k=e.key.toLowerCase();if(k==' '){e.preventDefault();if(bigR)bigR();else if(phase=='win')$('#spot').click();else $('#act [data-a=go]:not(:disabled)')?.click()}else if(k=='a')$('#act [data-a=auto]')?.click();else if(k=='v')$('#act [data-a=lev]')?.click();else if(k=='m')$('#snd').click()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&auto){auto=false;Voce.stop();if(G)bar()}});
-{let i=0;const nx=()=>{if(i<90){const m=new Image();m.onload=m.onerror=nx;m.src=FILE(++i)}};nx();nx();nx()}
+{let i=0;const nx=()=>{if(i<90){const m=new Image();m.onload=m.onerror=nx;m.src=FILE(++i)}};nx();nx();nx();Voce.all()}
 home();
 }
