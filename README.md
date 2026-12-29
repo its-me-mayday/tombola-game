@@ -20,7 +20,9 @@ Tombola da giocare nel browser contro avversari guidati dal computer, con le nov
 | `docs/` | Il gioco, pubblicato con GitHub Pages. Nessuna build. |
 | `docs/rules.js` | Regole e cartelle, senza accesso alla pagina |
 | `docs/smorfia.js` | Nomi e battute dei 90 numeri |
+| `docs/voce/` | Voce del banditore registrata, un file per numero e per premio |
 | `tools/art/` | Sorgenti delle illustrazioni (SVG e resa pittorica) |
+| `tools/voice/` | Script che registra la voce con [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache-2.0) |
 | `test/` | Test delle regole |
 
 ## Sviluppo
